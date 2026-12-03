@@ -30,7 +30,7 @@ const schema = {
   ],
   "groups": [
     {
-      "title": "Tanques y agente",
+      "title": "Tanques y Agente",
       "units": [
         [
           {"label": "Tamaño del tanque", "cell": "B39", "kind": "text", "part": ""},
