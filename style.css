@@ -42,3 +42,20 @@ html[lang="en"] .review-notice .notice-en{display:block}
 .site-footer strong{color:var(--blue)}
 .site-footer .credit-en,html[lang="en"] .site-footer .credit-es{display:none}
 html[lang="en"] .site-footer .credit-en{display:block}
+
+.evaluation-dashboard{margin-top:1.4rem}
+.dashboard-totals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.65rem}
+.dashboard-total{background:#fff;border:1px solid var(--line);border-radius:10px;padding:.65rem .8rem;color:var(--muted)}
+.dashboard-total strong{display:block;color:var(--blue);font-size:1.35rem}
+.dashboard-filter{max-width:240px;margin:.8rem 0 1rem}
+.visit-meta{display:flex;flex-wrap:wrap;gap:.35rem .75rem;align-items:center;font-size:.9rem;color:var(--muted);margin:.35rem 0}
+.visit-status{font-weight:700;border-radius:6px;padding:.18rem .5rem;color:#07558b;background:#dff2fe}
+.visit-closed{color:#15533b;background:#dff5e9}
+.visit-detail{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+
+.dashboard-controls{display:flex;align-items:end;gap:.75rem;flex-wrap:wrap;margin:1rem 0 .65rem}
+.dashboard-controls .dashboard-filter{margin:0;width:min(100%,240px)}
+.dashboard-selection{font-size:.88rem;margin:0 0 .65rem}
+.dashboard-list .card.record{margin:.5rem 0}
+.dashboard-list .dashboard-evaluator{font-size:.85rem;margin:.15rem 0 0}
+.dashboard-empty{padding:1rem 0;font-size:.92rem}

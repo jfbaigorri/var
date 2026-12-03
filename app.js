@@ -3,6 +3,7 @@
 const main = document.querySelector('#main');
 const status = document.querySelector('#status');
 const indicator = document.querySelector('#offline');
+const evaluators = ['Colin Mulder','Jorge Baigorri','Brett Hafemann','Chris Rohde'];
 const options = {
   A17:['Sí','No'], C19:['Checkfire 110','Checkfire 110-D','Checkfire 210','Checkfire 210-D','MP-N','SC-N'],
   G19:['Agente simple','Agente doble','Agentes gemelos'],
@@ -18,6 +19,7 @@ let db, record, pending = Promise.resolve(), messageTimer;
 let urls = [];
 let changing = false;
 let renderCurrent;
+let dashboardEvaluator = null;
 let offlineStatus = 'Preparando acceso sin conexión';
 const languagePicker = document.querySelector('#language');
 
@@ -113,16 +115,94 @@ async function home() {
     el('div',{class:'toolbar'},button('Nueva evaluación',async () => {
       if(changing) return;
       changing = true;
-      record = {id:uid(),updated:Date.now(),items:{},units:{}};
+      record = {id:uid(),updated:Date.now(),items:{},units:{},state:'open'};
       try { await save(); overview(); } catch { overview(); }
       finally {changing = false;}
     },'primary'),el('label',{class:'button'},tr('Importar respaldo'),restore)),
-    el('h2',{},tr('Evaluaciones guardadas')),
-    ...(records.length ? records.sort((a,b) => b.updated-a.updated).map(r =>
-      el('article',{class:'card record'},el('div',{},el('b',{},title(r)),el('p',{},
-        new Intl.DateTimeFormat(locale(),{dateStyle:'medium',timeStyle:'short'}).format(r.updated)),scoreBadge(r.items)),
-      button('Abrir',() => {record = r; overview();}))) : [
-      el('div',{class:'card'},tr('Las evaluaciones que crees aparecerán aquí.'))]));
+    evaluationDashboard(records));
+}
+
+function evaluatorName(visit) {
+  const name = visit.items.C9?.value?.trim().replace(/\s+/g,' ') || '';
+  const known = {
+    'colin mulder':'Colin Mulder',
+    'jorge baigorri':'Jorge Baigorri',
+    'brett hafemann':'Brett Hafemann',
+    'brett p hafeman':'Brett Hafemann',
+    'brett hafeman':'Brett Hafemann',
+    'brett p. hafeman':'Brett Hafemann',
+    'chris rohde':'Chris Rohde'
+  };
+  return Object.hasOwn(known,name.toLowerCase()) ? known[name.toLowerCase()] : name;
+}
+
+function isClosed(visit) {
+  return visit.state==='closed';
+}
+
+function nextVisit(visit) {
+  const value = visit.items.H9?.value || '';
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(value)) return tr('Sin programar');
+  const date = new Date(value+'T00:00:00Z');
+  if (!Number.isFinite(date.getTime())) return tr('Sin programar');
+  return new Intl.DateTimeFormat(locale(),{dateStyle:'medium',timeZone:'UTC'}).format(date);
+}
+
+function evaluationStatus(visit) {
+  const closed = isClosed(visit);
+  return el('span',{class:'visit-status '+(closed?'visit-closed':'visit-open')},tr(closed?'Cerrada':'Abierta'));
+}
+
+function evaluationDashboard(records) {
+  const ordered = [...records].sort((a,b)=>b.updated-a.updated);
+  const names = [...new Set([...evaluators,...ordered.map(evaluatorName)])];
+  const allOption = 'all';
+  const filter = el('select',{onchange:refresh},
+    el('option',{value:allOption},tr('Todos los evaluadores')),
+    ...names.map((name,index)=>el('option',{value:index},name || tr('Sin evaluador asignado'))));
+  const selectedIndex = names.indexOf(dashboardEvaluator);
+  filter.value = selectedIndex<0 ? allOption : String(selectedIndex);
+  const visibleTotals = el('p',{class:'dashboard-selection','aria-live':'polite'});
+  const list = el('div',{class:'dashboard-list'});
+  const closed = records.filter(isClosed).length;
+  refresh();
+  return el('section',{class:'evaluation-dashboard','aria-label':tr('Panel de evaluaciones')},
+    el('div',{class:'dashboard-totals'},
+      el('div',{class:'dashboard-total'},el('strong',{},String(records.length)),tr('Total')),
+      el('div',{class:'dashboard-total'},el('strong',{},String(records.length-closed)),tr('Abiertas')),
+      el('div',{class:'dashboard-total'},el('strong',{},String(closed)),tr('Cerradas'))),
+    el('div',{class:'dashboard-controls'},el('label',{class:'field dashboard-filter'},tr('Evaluador'),filter),visibleTotals),
+    list);
+
+  function refresh() {
+    dashboardEvaluator = filter.value===allOption ? null : names[Number(filter.value)];
+    const visible = dashboardEvaluator===null ? ordered : ordered.filter(visit=>evaluatorName(visit)===dashboardEvaluator);
+    const closed = visible.filter(isClosed).length;
+    visibleTotals.hidden = dashboardEvaluator===null;
+    visibleTotals.textContent = String(visible.length-closed)+' '+tr('abiertas')+' · '+String(closed)+' '+tr('cerradas');
+    list.replaceChildren(...(visible.length ? visible.map(visit=>
+      el('article',{class:'card record'},el('div',{},el('b',{},title(visit)),
+        ...(dashboardEvaluator===null ? [el('p',{class:'dashboard-evaluator'},evaluatorName(visit) || tr('Sin evaluador asignado'))] : []),
+        el('div',{class:'visit-meta'},evaluationStatus(visit),el('span',{},tr('Próxima visita')+' · '+nextVisit(visit))),
+        scoreBadge(visit.items)),button('Abrir',()=>{record=visit;overview();})))
+      : [el('p',{class:'dashboard-empty'},tr('Sin evaluaciones para este evaluador.'))]));
+  }
+}
+
+async function toggleEvaluationStatus() {
+  if (changing) return;
+  changing = true;
+  const previous = record.state;
+  const visit = record;
+  visit.state = isClosed(visit) ? 'open' : 'closed';
+  try {
+    await save();
+    if (record===visit && renderCurrent===overview) overview();
+  } catch {
+    visit.state = previous;
+  } finally {
+    changing = false;
+  }
 }
 
 function uid() {
@@ -193,7 +273,13 @@ function overview() {
     const done = checks.filter(f => record.items[f.cell]?.value).length;
     return button(el('span',{},tr(g.title),el('br'),el('small',{},active ? (language==='en' ? `${done} of ${checks.length} answered` : `${done} de ${checks.length} respondidos`) : tr('Otro tipo de panel'))),()=>checklist(i));
   });
-  clear(button('Evaluaciones',goHome),el('h1',{},title()),scoreBadge(record.items),el('h2',{},tr('Formulario')),
+  clear(button('Evaluaciones',goHome),el('h1',{},title()),scoreBadge(record.items),
+    el('div',{class:'card visit-detail'},
+      el('div',{class:'visit-meta'},evaluationStatus(record),
+        el('span',{},tr('Evaluador')+' · '+(evaluatorName(record) || tr('Sin evaluador asignado'))),
+        el('span',{},tr('Próxima visita')+' · '+nextVisit(record))),
+      button(isClosed(record)?'Reabrir evaluación':'Cerrar evaluación',toggleEvaluationStatus)),
+    el('h2',{},tr('Formulario')),
     el('div',{class:'section-grid'},button('Datos de la evaluación',details),...groups,button('Hallazgos y cierre',closing)),
     el('div',{class:'card actions'},el('h2',{},tr('Exportar evaluación')),
       el('p',{},tr('Descarga el formato VAR en PDF o usa el CSV para traspasar datos a Excel. El respaldo permite continuar en otro equipo.')),
@@ -208,7 +294,8 @@ function section(titleText,...nodes) {
 function field(f) {
   const item = entry(f.cell);
   const attrs = {oninput:e => {item.value=e.target.value; save();}};
-  const choices = options[f.cell];
+  const selectedEvaluator = f.cell==='C9' ? evaluatorName(record) : '';
+  const choices = f.cell==='C9' ? [...evaluators,...(selectedEvaluator&&!evaluators.includes(selectedEvaluator)?[selectedEvaluator]:[])] : options[f.cell];
   let control;
   if (choices) {
     control = el('select',attrs,el('option',{value:''},tr('Seleccionar')),...choices.map(v=>el('option',{value:v},tr(v))));
@@ -217,7 +304,7 @@ function field(f) {
   } else {
     control = el('input',{...attrs,type:f.kind,min:f.kind==='number'?'0':''});
   }
-  control.value = item.value;
+  control.value = f.cell==='C9' ? selectedEvaluator : item.value;
   return el('label',{class:'field'},tr(f.label),control);
 }
 
@@ -378,7 +465,24 @@ async function exportBackup() {
 }
 async function importBackup(file) {
   const data = JSON.parse(await file.text());
-  if(data.format!=='var-terreno' || ![1,2].includes(data.version) || !data.visit?.items) throw Error('Formato inválido');
+  const batch = data?.format==='var-terreno-batch' && data.version===1;
+  if (batch && (!Array.isArray(data.evaluations) || !data.evaluations.length || data.evaluations.length>50)) {
+    throw Error('Lote inválido');
+  }
+  const visits = [];
+  for (const backup of batch ? data.evaluations : [data]) visits.push(await decodeBackup(backup));
+  await storage('readwrite',store=>{
+    let request;
+    for (const visit of visits) request=store.add(visit);
+    return request;
+  });
+  dashboardEvaluator = null;
+  await home();
+  message(batch?'Evaluaciones importadas.':'Respaldo importado como nueva evaluación.');
+}
+
+async function decodeBackup(data) {
+  if(data?.format!=='var-terreno' || ![1,2].includes(data.version) || !data.visit?.items) throw Error('Formato inválido');
   const items = {};
   for (const [cell,item] of Object.entries(data.visit.items)) {
     if(!knownCells.has(cell) || typeof item.value!=='string' || typeof item.note!=='string' || !Array.isArray(item.photos)) throw Error('Ítem inválido');
@@ -404,9 +508,7 @@ async function importBackup(file) {
     const count = data.visit.units?.[g.comment];
     if(Number.isInteger(count) && count>0 && count<=g.units.length) units[g.comment]=count;
   }
-  await storage('readwrite',s=>s.add({id:uid(),updated:Date.now(),items,units}));
-  await home();
-  message('Respaldo importado como nueva evaluación.');
+  return {id:uid(),updated:Date.now(),items,units,state:data.visit.state==='closed'?'closed':'open'};
 }
 
 async function exportReport() {
