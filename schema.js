@@ -30,11 +30,11 @@ const schema = {
   ],
   "groups": [
     {
-      "title": "Tanques y agente",
+      "title": "Tanques y Agente",
       "units": [
         [
           {"label": "Tamaño del tanque", "cell": "B39", "kind": "text", "part": ""},
-          {"label": "¿estádo hidrostático del tanque vigente?", "cell": "C39", "kind": "check", "part": ""},
+          {"label": "¿Estádo hidrostático del tanque vigente?", "cell": "C39", "kind": "check", "part": ""},
           {"label": "¿El tanque está libre de daños físicos o corrosión?", "cell": "D39", "kind": "check", "part": ""},
           {"label": "¿Sin señales de fuga o descarga?", "cell": "F39", "kind": "check", "part": ""},
           {"label": "¿El nivel de agente está correcto?", "cell": "H39", "kind": "check", "part": ""},
@@ -167,7 +167,7 @@ const schema = {
         ],
         [
           {"label": "Tamaño del tanque", "cell": "B46", "kind": "text", "part": ""},
-          {"label": "¿estádo hidrostático del tanque vigente?", "cell": "C46", "kind": "check", "part": ""},
+          {"label": "¿Estádo hidrostático del tanque vigente?", "cell": "C46", "kind": "check", "part": ""},
           {"label": "¿El tanque está libre de daños físicos o corrosión?", "cell": "D46", "kind": "check", "part": ""},
           {"label": "¿Sin señales de fuga o descarga?", "cell": "F46", "kind": "check", "part": ""},
           {"label": "¿El nivel de agente está correcto?", "cell": "H46", "kind": "check", "part": ""},
@@ -289,7 +289,7 @@ const schema = {
         ]
       ],
       "comment": "A123",
-      "quantity": "tanques"
+      "quantity": "Tanques"
     },
     {
       "title": "Sistema de gas propulsor",
