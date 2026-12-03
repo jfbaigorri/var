@@ -1,6 +1,6 @@
 {
-  "name": "VAR Terreno",
-  "short_name": "VAR Terreno",
+  "name": "Informe de Evaluación en Terreno VAP",
+  "short_name": "VAP Terreno",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
