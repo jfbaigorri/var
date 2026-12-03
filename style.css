@@ -1,3 +1,6 @@
+
+VAR-Terreno-Actualizacion-Footer.zip
+style.css
 :root{font:100%/1.5 system-ui,sans-serif;color:#112b45;background:#edf7fd;--blue:#07558b;--line:#c7dfef;--muted:#3d5b74;--white:#fff}
 *{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:3px solid #38a9df}
 .bar{max-width:940px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;gap:.8rem}
@@ -27,3 +30,9 @@ button.danger{color:#9b3025;border-color:#e7bdb7}
 .review-notice strong{display:block;margin-bottom:.12rem;color:var(--blue)}
 .review-notice .notice-en,html[lang="en"] .review-notice .notice-es{display:none}
 html[lang="en"] .review-notice .notice-en{display:block}
+
+.site-footer{border-top:1px solid var(--line);background:#fff}
+.site-footer p{max-width:940px;margin:0 auto;padding:1rem;color:var(--muted);font-size:.875rem}
+.site-footer strong{color:var(--blue)}
+.site-footer .credit-en,html[lang="en"] .site-footer .credit-es{display:none}
+html[lang="en"] .site-footer .credit-en{display:block}
