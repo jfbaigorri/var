@@ -2,6 +2,12 @@ let language = 'es';
 try { if (localStorage.getItem('var-terreno-language')==='en') language='en'; } catch {}
 document.documentElement.lang = language;
 const translations = {
+
+
+"Tanques y Agente":"Tanks and Agent",
+
+
+
   "Panel de evaluaciones": "Evaluation Dashboard",
   "Todos los evaluadores": "All Evaluators",
   "abiertas": "open",
