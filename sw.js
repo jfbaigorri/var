@@ -1,4 +1,4 @@
-const cacheName = 'var-terreno-v17';
+const cacheName = 'var-terreno-v18';
 const files = ['./','./index.html','./style.css?v=17','./i18n.js','./schema.js','./app.js','./dictation.js','./score.js','./pdf-lib.min.js','./pdf-export.js','./var-pdf-template.pdf','./var-pdf-cells.json','./jci-logo.png','./icon-32.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable.png','./manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path => new Request(path,{cache:'reload'})))).then(() => self.skipWaiting()));
@@ -8,5 +8,22 @@ self.addEventListener('activate', event => {
 });
 self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== location.origin) return;
-  event.respondWith(caches.match(event.request).then(cached => cached || (event.request.mode === 'navigate' ? caches.match('./') : fetch(event.request))));
+  if (event.request.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(cacheName);
+      try {
+        const response = await fetch(event.request,{cache:'no-cache'});
+        const path = new URL(event.request.url).pathname;
+        const scope = new URL(self.registration.scope).pathname;
+        if (response.ok && (path===scope || path===scope+'index.html')) {
+          try { await cache.put('./',response.clone()); } catch {}
+        }
+        return response;
+      } catch {
+        return (await cache.match('./')) || Response.error();
+      }
+    })());
+    return;
+  }
+  event.respondWith(caches.match(event.request).then(cached => cached || fetch(event.request)));
 });
