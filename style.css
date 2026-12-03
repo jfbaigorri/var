@@ -21,3 +21,9 @@ button.danger{color:#9b3025;border-color:#e7bdb7}
 .bar-controls{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:.35rem .65rem}.bar-controls #language{width:auto;min-height:44px;padding:.35rem .5rem;color:var(--blue);font-size:.83rem;font-weight:650}@media(max-width:420px){.bar-controls{gap:.25rem}.bar .app-name{font-size:.85rem}}
 
 .voice-language{max-width:240px}
+
+.review-notice{background:#e2f2fc;border-bottom:1px solid var(--line)}
+.review-notice p{max-width:940px;margin:0 auto;padding:.65rem 1rem;color:#294c66;font-size:.875rem}
+.review-notice strong{display:block;margin-bottom:.12rem;color:var(--blue)}
+.review-notice .notice-en,html[lang="en"] .review-notice .notice-es{display:none}
+html[lang="en"] .review-notice .notice-en{display:block}
