@@ -1,6 +1,6 @@
 let language = 'es';
 try { if (localStorage.getItem('var-terreno-language')==='en') language='en'; } catch {}
-document.documentElement.lang = language;
+applyLanguage();
 const translations = {
 
 
@@ -311,6 +311,16 @@ function locale() {
 
 function chooseLanguage(value) {
   language = value==='en' ? 'en' : 'es';
-  document.documentElement.lang = language;
+  applyLanguage();
   try { localStorage.setItem('var-terreno-language',language); } catch {}
+}
+
+function applyLanguage() {
+  document.documentElement.lang = language;
+  const name = language === 'en'
+    ? 'VAP Field Evaluation Report'
+    : 'Informe de Evaluación en Terreno VAP';
+  document.title = name;
+  const heading = document.querySelector('.app-name');
+  if (heading) heading.textContent = name;
 }
