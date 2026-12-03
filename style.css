@@ -1,4 +1,13 @@
-:root{font:100%/1.5 system-ui,sans-serif;color:#112b45;background:#edf7fd;--blue:#07558b;--line:#c7dfef;--muted:#3d5b74;--white:#fff}
+html,body{
+  font-family:Arial,Helvetica,sans-serif;
+  line-height:1.5;
+  color:#112b45;
+  background-color:#edf7fd;
+  --blue:#07558b;
+  --line:#c7dfef;
+  --muted:#3d5b74;
+  --white:#fff;
+}
 *{box-sizing:border-box}body{margin:0}header{background:#fff;border-bottom:3px solid #38a9df}
 .bar{max-width:940px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:.85rem 1rem;gap:.8rem}
 .bar a{display:inline-flex;align-items:center;gap:.85rem;color:#152ea9;font-weight:750;text-decoration:none;white-space:nowrap}
