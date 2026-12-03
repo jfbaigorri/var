@@ -5,6 +5,7 @@ const translations = {
 
 
 "Tanques y Agente":"Tanks and Agent",
+"Informe de Evaluación en Terreno VAP":"VAP Field Evaluation Report",
 
 
 
@@ -59,7 +60,7 @@ const translations = {
   "Observaciones": "Observations",
   "Mejoras": "Improvements",
   "Tamaño del tanque": "Tank Size",
-  "¿estádo hidrostático del tanque vigente?": "Is the tank hydrostatic test current?",
+  "¿Estádo hidrostático del tanque vigente?": "Is the tank hydrostatic test current?",
   "¿El tanque está libre de daños físicos o corrosión?": "Is the tank free from physical damage or corrosion?",
   "¿Sin señales de fuga o descarga?": "Are there no signs of leakage or discharge?",
   "¿El nivel de agente está correcto?": "Is the agent level correct?",
