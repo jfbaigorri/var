@@ -60,7 +60,7 @@ const translations = {
   "Observaciones": "Observations",
   "Mejoras": "Improvements",
   "Tamaño del tanque": "Tank Size",
-  "¿Estádo hidrostático del tanque vigente?": "Is the tank hydrostatic test current?",
+  "¿Está vigente la prueba hidrostática del tanque?": "Is the tank hydrostatic test current?",
   "¿El tanque está libre de daños físicos o corrosión?": "Is the tank free from physical damage or corrosion?",
   "¿Sin señales de fuga o descarga?": "Are there no signs of leakage or discharge?",
   "¿El nivel de agente está correcto?": "Is the agent level correct?",
