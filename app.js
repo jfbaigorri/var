@@ -17,6 +17,7 @@ const knownCells = new Set(allFields.map(f => f.cell));
 const answers = ['Sí','Parcial','No','N/A'];
 let db, record, pending = Promise.resolve(), messageTimer;
 let urls = [];
+let exportUrl;
 let changing = false;
 let renderCurrent;
 let dashboardEvaluator = null;
@@ -83,6 +84,8 @@ function save(current = record, existingOnly = false) {
 }
 
 function clear(...nodes) {
+  if (exportUrl) URL.revokeObjectURL(exportUrl);
+  exportUrl = undefined;
   stopVoiceCapture();
   urls.forEach(URL.revokeObjectURL);
   urls = [];
@@ -325,7 +328,8 @@ function overview() {
       el('p',{},tr('Descarga el formato VAR en PDF o usa el CSV para traspasar datos a Excel. El respaldo permite continuar en otro equipo.')),
       el('div',{class:'toolbar'},button('Descargar PDF del VAR',exportVarPdf,'primary'),button('Informe HTML con fotos',exportReport),button('Descargar Excel del VAR',()=>exportVarExcel(false)),
         ...(Object.values(items).some(item=>item.photos?.length || item.audio?.blob)
-          ? [button('Excel con archivos de evidencia (ZIP)',()=>exportVarExcel(true))] : []),button('CSV para Excel',exportCsv),button('Respaldo completo',exportBackup))),
+          ? [button('Excel con archivos de evidencia (ZIP)',()=>exportVarExcel(true))] : []),button('CSV para Excel',exportCsv),button('Respaldo completo',exportBackup)),
+      el('div',{id:'export-download',class:'toolbar','aria-live':'polite'})),
     el('div',{class:'evaluation-delete'},button('Borrar evaluación',deleteEvaluation,'danger')));
 }
 
@@ -478,14 +482,16 @@ const photoData = blob => new Promise((resolve,reject)=>{
 });
 
 function download(data,type,extension,visit = record) {
+  const target = document.querySelector('#export-download');
+  if (!target || record!==visit) return;
   const file = new Blob([data],{type});
-  const url = URL.createObjectURL(file);
+  if (exportUrl) URL.revokeObjectURL(exportUrl);
+  exportUrl = URL.createObjectURL(file);
   const name = (visit.items.E12?.value || 'evaluacion').replace(/[^\p{L}\p{N}_-]+/gu,'-').slice(0,45);
-  const link = el('a',{href:url,download:`VAR-${name}-${visit.id.slice(0,8)}.${extension}`});
-  document.body.append(link);
-  link.click();
-  link.remove();
-  setTimeout(()=>URL.revokeObjectURL(url),60000);
+  const filename = `VAR-${name}-${visit.id.slice(0,8)}.${extension}`;
+  const link = el('a',{href:exportUrl,download:filename,class:'button primary'},tr('Guardar archivo')+' · '+extension.toUpperCase());
+  target.replaceChildren(el('span',{},tr('Archivo listo para descargar.')),link);
+  link.focus();
 }
 
 async function exportVarExcel(includeFiles) {
