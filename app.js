@@ -483,7 +483,7 @@ const photoData = blob => new Promise((resolve,reject)=>{
 
 function download(data,type,extension,visit = record) {
   const target = document.querySelector('#export-download');
-  if (!target || record!==visit) return;
+  if (!target || record?.id!==visit.id) return;
   const file = new Blob([data],{type});
   if (exportUrl) URL.revokeObjectURL(exportUrl);
   exportUrl = URL.createObjectURL(file);
