@@ -2,6 +2,12 @@ let language = 'es';
 try { if (localStorage.getItem('var-terreno-language')==='en') language='en'; } catch {}
 applyLanguage();
 const translations = {
+  "Avance general": "Overall Progress",
+  "Avance de respuestas": "Answer Progress",
+  "Sin iniciar": "Not Started",
+  "En curso": "In Progress",
+  "Completa": "Complete",
+  "No aplica": "Not Applicable",
 
 
 "Tanques y Agente":"Tanks and Agent",
@@ -322,5 +328,5 @@ function applyLanguage() {
     : 'Informe de Evaluación en Terreno VAP';
   document.title = name;
   const heading = document.querySelector('.app-name');
-  if (heading) heading.textContent = name;
+  if (heading) heading.textContent = 'VAP Terreno';
 }
