@@ -2,6 +2,7 @@ let language = 'es';
 try { if (localStorage.getItem('var-terreno-language')==='en') language='en'; } catch {}
 applyLanguage();
 const translations = {
+  "El archivo elegido no es una imagen compatible.": "The selected file is not a supported image.",
   "Avance general": "Overall Progress",
   "Avance de respuestas": "Answer Progress",
   "Sin iniciar": "Not Started",

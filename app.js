@@ -437,22 +437,33 @@ function evidence(f) {
   note.value = item.note;
   const owner = record;
   function picker(label, capture) {
-    const input = el('input',{type:'file',class:'file',accept:'image/*',...(capture?{capture:'environment'}:{multiple:''}),
+    const input = el('input',{type:'file',hidden:'',accept:'image/*',...(capture?{capture:'environment'}:{multiple:''}),
       onchange:async e=>{
-        const added = [...e.target.files].filter(file=>file.type.startsWith('image/'));
+        const selected = Array.from(e.target.files);
         e.target.value = '';
-        if (!added.length) return;
-        item.photos.push(...added.map(blob=>({name:blob.name,blob})));
-        if (record===owner) {save();refresh();}
+        if (!selected.length || record!==owner) return;
+        const types = {jpg:'jpeg',jpeg:'jpeg',png:'png',webp:'webp',gif:'gif',heic:'heic',heif:'heif',avif:'avif'};
+        const added = selected.flatMap(file=>{
+          if (file.type.startsWith('image/')) return [{name:file.name,blob:file}];
+          const type = types[file.name.split('.').pop().toLowerCase()];
+          return type ? [{name:file.name,blob:file.slice(0,file.size,'image/'+type)}] : [];
+        });
+        if (!added.length) {
+          message('El archivo elegido no es una imagen compatible.',true);
+          return;
+        }
+        item.photos.push(...added);
+        refresh();
+        try { await save(owner); } catch { /* save() reports the failure. */ }
       }});
-    return el('label',{class:'button'},label,input);
+    return el('span',{},button(label,()=>input.click()),input);
   }
   refresh();
   return el('details',{class:'media',...(item.photos.length || item.note || item.audio ? {open:''} : {}),
     ontoggle:e=>{if(!e.currentTarget.open) stopVoiceCapture(e.currentTarget);}
   },summary,
     el('label',{class:'field'},tr('Nota del ítem'),note),dictationControls(note,item,owner),
-    el('div',{class:'toolbar'},picker(tr('Tomar foto'),true),picker(tr('Elegir fotos'),false)),photos);
+    el('div',{class:'toolbar'},picker('Tomar foto',true),picker('Elegir fotos',false)),photos);
 }
 
 const escapeHtml = text => String(text).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
