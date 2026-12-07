@@ -2,6 +2,9 @@ let language = 'es';
 try { if (localStorage.getItem('var-terreno-language')==='en') language='en'; } catch {}
 applyLanguage();
 const translations = {
+  "Descargar Excel del VAR": "Download VAR Excel",
+  "Excel con archivos de evidencia (ZIP)": "Excel with evidence files (ZIP)",
+  "No se pudo descargar el Excel del VAR.": "Could not download the VAR Excel workbook.",
   "El archivo elegido no es una imagen compatible.": "The selected file is not a supported image.",
   "Avance general": "Overall Progress",
   "Avance de respuestas": "Answer Progress",

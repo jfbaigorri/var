@@ -27,6 +27,8 @@ Si la página es para revisiones internas, verifica quién puede acceder a GitHu
 | --- | --- |
 | **Descargar PDF del VAR** | Hoja de evaluación en el formato original en español, tarjeta de puntuación y anexo de fotos y notas. |
 | **Informe HTML con fotos** | Informe para abrir en un navegador, con la interfaz del informe en el idioma seleccionado. |
+| **Descargar Excel del VAR** | Plantilla de evaluación en español, en formato XLSX sin macros, con los campos completados y una pestaña de notas y evidencias. Incluye vista previa para fotos JPEG y PNG. |
+| **Excel con archivos de evidencia (ZIP)** | Incluye el XLSX y los archivos originales de fotos y audio, cuando hay evidencias adjuntas. |
 | **CSV para Excel** | Respuestas, notas y referencias de celda para traspasar los datos a la plantilla. |
 | **Respaldo completo** | Archivo JSON con la evaluación y sus evidencias. Usa **Importar respaldo** para abrir una copia en otro dispositivo o dirección. |
 

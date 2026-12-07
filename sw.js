@@ -1,5 +1,5 @@
-const cacheName = 'var-terreno-v25';
-const files = ['./','./index.html','./style.css','./inter-latin.woff2','./i18n.js','./schema.js','./app.js?v=photo-picker','./dictation.js','./score.js','./pdf-lib.min.js','./pdf-export.js','./var-pdf-template.pdf','./var-pdf-cells.json','./jci-logo.png','./icon-32.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable.png','./manifest.webmanifest'];
+const cacheName = 'var-terreno-v26';
+const files = ['./','./index.html','./style.css','./inter-latin.woff2','./i18n.js','./schema.js','./app.js?v=excel-export','./fflate.min.js','./excel-export.js','./var-excel-template.xlsx','./dictation.js','./score.js','./pdf-lib.min.js','./pdf-export.js','./var-pdf-template.pdf','./var-pdf-cells.json','./jci-logo.png','./icon-32.png','./icon-180.png','./icon-192.png','./icon-512.png','./icon-maskable.png','./manifest.webmanifest'];
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(files.map(path => new Request(path,{cache:'reload'})))).then(() => self.skipWaiting()));
 });

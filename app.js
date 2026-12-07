@@ -323,7 +323,9 @@ function overview() {
     el('div',{class:'toolbar'},button('Hallazgos y cierre',closing)),
     el('div',{class:'card actions evaluation-exports'},el('h2',{},tr('Exportar evaluación')),
       el('p',{},tr('Descarga el formato VAR en PDF o usa el CSV para traspasar datos a Excel. El respaldo permite continuar en otro equipo.')),
-      el('div',{class:'toolbar'},button('Descargar PDF del VAR',exportVarPdf,'primary'),button('Informe HTML con fotos',exportReport),button('CSV para Excel',exportCsv),button('Respaldo completo',exportBackup))),
+      el('div',{class:'toolbar'},button('Descargar PDF del VAR',exportVarPdf,'primary'),button('Informe HTML con fotos',exportReport),button('Descargar Excel del VAR',()=>exportVarExcel(false)),
+        ...(Object.values(items).some(item=>item.photos?.length || item.audio?.blob)
+          ? [button('Excel con archivos de evidencia (ZIP)',()=>exportVarExcel(true))] : []),button('CSV para Excel',exportCsv),button('Respaldo completo',exportBackup))),
     el('div',{class:'evaluation-delete'},button('Borrar evaluación',deleteEvaluation,'danger')));
 }
 
@@ -484,6 +486,16 @@ function download(data,type,extension,visit = record) {
   link.click();
   link.remove();
   setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+
+async function exportVarExcel(includeFiles) {
+  const visit = record;
+  try {
+    const file = await buildVarExcel(visit,allFields,includeFiles,formatScore(calculateVarScore(visit.items).score));
+    download(file,includeFiles?'application/zip':varExcelMime,includeFiles?'zip':'xlsx',visit);
+  } catch {
+    message('No se pudo descargar el Excel del VAR.',true);
+  }
 }
 
 function exportCsv() {
